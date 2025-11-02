@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Router MVP - Gestión de Órdenes</title>
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/">
+            <i class="bi bi-clipboard-check"></i>
+            Order Router MVP
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" href="/">
+                        <i class="bi bi-list-ul"></i> Órdenes
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#modalNuevaOrden">
+                        <i class="bi bi-plus-circle"></i> Nueva Orden
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<div class="container-fluid py-4">
+
+    <!-- KPIs Section -->
+    <div class="row g-3 mb-4" id="kpisSection">
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card kpi-card kpi-total">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2 text-muted">Total Órdenes</h6>
+                            <h2 class="card-title mb-0" id="kpiTotal">0</h2>
+                        </div>
+                        <div class="kpi-icon">
+                            <i class="bi bi-clipboard-data"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card kpi-card kpi-activas">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2 text-muted">En Proceso</h6>
+                            <h2 class="card-title mb-0" id="kpiEnProceso">0</h2>
+                        </div>
+                        <div class="kpi-icon">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card kpi-card kpi-completadas">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2 text-muted">Completadas</h6>
+                            <h2 class="card-title mb-0" id="kpiCompletadas">0</h2>
+                        </div>
+                        <div class="kpi-icon">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="card kpi-card kpi-cerradas">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2 text-muted">Sin Solución</h6>
+                            <h2 class="card-title mb-0" id="kpiCerradas">0</h2>
+                        </div>
+                        <div class="kpi-icon">
+                            <i class="bi bi-x-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-4">
+                    <label for="filtroEstado" class="form-label">
+                        <i class="bi bi-funnel"></i> Filtrar por Estado
+                    </label>
+                    <select class="form-select" id="filtroEstado">
+                        <option value="">Todos los estados</option>
+                        <option value="NUEVA">Nueva</option>
+                        <option value="EN_PROCESO">En Proceso</option>
+                        <option value="PARCIALMENTE_COMPLETADA">Parcialmente Completada</option>
+                        <option value="COMPLETADA">Completada</option>
+                        <option value="CERRADA">Cerrada</option>
+                        <option value="VENCIDA">Vencida</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label for="filtroPrioridad" class="form-label">
+                        <i class="bi bi-flag"></i> Filtrar por Prioridad
+                    </label>
+                    <select class="form-select" id="filtroPrioridad">
+                        <option value="">Todas las prioridades</option>
+                        <option value="BAJA">Baja</option>
+                        <option value="MEDIA">Media</option>
+                        <option value="ALTA">Alta</option>
+                        <option value="URGENTE">Urgente</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label for="busqueda" class="form-label">
+                        <i class="bi bi-search"></i> Buscar
+                    </label>
+                    <input type="text" class="form-control" id="busqueda"
+                           placeholder="Buscar por título...">
+                </div>
+            </div>
+
+            <div class="row mt-3">
+                <div class="col-12">
+                    <button class="btn btn-secondary btn-sm" id="btnLimpiarFiltros">
+                        <i class="bi bi-x-lg"></i> Limpiar Filtros
+                    </button>
+                    <button class="btn btn-primary btn-sm" id="btnRefrescar">
+                        <i class="bi bi-arrow-clockwise"></i> Refrescar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="text-center py-5 d-none" id="loadingSpinner">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Cargando...</span>
+        </div>
+        <p class="mt-2">Cargando órdenes...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div class="alert alert-info d-none" id="emptyState">
+        <i class="bi bi-info-circle"></i>
+        No se encontraron órdenes con los filtros seleccionados.
+    </div>
+
+    <!-- Orders List -->
+    <div class="row g-3" id="ordenesContainer">
+        <!-- Las órdenes se cargarán dinámicamente aquí -->
+    </div>
+</div>
+
+<!-- Modal: Nueva Orden -->
+<div class="modal fade" id="modalNuevaOrden" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-plus-circle"></i> Crear Nueva Orden
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formNuevaOrden">
+                    <div class="mb-3">
+                        <label for="titulo" class="form-label">Título *</label>
+                        <input type="text" class="form-control" id="titulo" required maxlength="255">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label">Descripción</label>
+                        <textarea class="form-control" id="descripcion" rows="3" maxlength="5000"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="prioridad" class="form-label">Prioridad *</label>
+                        <select class="form-select" id="prioridad" required>
+                            <option value="BAJA">Baja</option>
+                            <option value="MEDIA" selected>Media</option>
+                            <option value="ALTA">Alta</option>
+                            <option value="URGENTE">Urgente</option>
+                        </select>
+                    </div>
+
+                    <div class="alert alert-danger d-none" id="errorCrearOrden"></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btnCrearOrden">
+                    <i class="bi bi-check-lg"></i> Crear Orden
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Detalle de Orden -->
+<div class="modal fade" id="modalDetalleOrden" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalDetalleTitle">Detalle de Orden</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="modalDetalleBody">
+                <!-- El contenido se carga dinámicamente -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Custom JS -->
+<script src="/js/utils.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/ordenes.js"></script>
+</body>
+</html>

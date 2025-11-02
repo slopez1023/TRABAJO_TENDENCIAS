@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Orden - Order Router MVP</title>
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/detalle.css">
+</head>
+<body>
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/">
+            <i class="bi bi-clipboard-check"></i>
+            Order Router MVP
+        </a>
+        <div class="ms-auto">
+            <a href="/" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-arrow-left"></i> Volver a Lista
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<div class="container-fluid py-4">
+
+    <!-- Loading State -->
+    <div class="text-center py-5 d-none" id="loadingState">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Cargando...</span>
+        </div>
+        <p class="mt-2">Cargando detalle de la orden...</p>
+    </div>
+
+    <!-- Error State -->
+    <div class="alert alert-danger d-none" id="errorState">
+        <i class="bi bi-exclamation-triangle"></i>
+        <span id="errorMessage">Error al cargar la orden</span>
+    </div>
+
+    <!-- Content -->
+    <div id="detalleContent" class="d-none">
+
+        <!-- Header -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-lg-8">
+                        <h2 class="mb-2" id="ordenTitulo">-</h2>
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <span class="badge" id="badgeEstado">-</span>
+                            <span class="badge" id="badgePrioridad">-</span>
+                        </div>
+                        <p class="text-muted mb-0" id="ordenDescripcion">-</p>
+                    </div>
+                    <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                        <button class="btn btn-primary" id="btnRefrescar">
+                            <i class="bi bi-arrow-clockwise"></i> Refrescar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información General -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="info-card">
+                    <div class="info-label">Creador</div>
+                    <div class="info-value" id="creadorNombre">-</div>
+                    <small class="text-muted" id="creadorEmail">-</small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="info-card">
+                    <div class="info-label">Fecha Creación</div>
+                    <div class="info-value" id="fechaCreacion">-</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="info-card">
+                    <div class="info-label">Última Actualización</div>
+                    <div class="info-value" id="fechaActualizacion">-</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="info-card">
+                    <div class="info-label">Áreas Asignadas</div>
+                    <div class="info-value" id="totalAreas">-</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Áreas y Acciones -->
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-diagram-3"></i> Áreas Asignadas
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="areasContainer">
+                            <!-- Se cargan dinámicamente -->
+                        </div>
+                        <div class="alert alert-info d-none" id="noAreasMessage">
+                            <i class="bi bi-info-circle"></i>
+                            Esta orden aún no tiene áreas asignadas.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-clock-history"></i> Historial
+                        </h5>
+                    </div>
+                    <div class="card-body" style="max-height: 600px; overflow-y: auto;">
+                        <div class="timeline" id="historialContainer">
+                            <!-- Se carga dinámicamente -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Confirmar Acción -->
+<div class="modal fade" id="modalConfirmar" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalConfirmarTitle">Confirmar Acción</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="modalConfirmarMessage">¿Está seguro de realizar esta acción?</p>
+                <div class="mb-3" id="observacionesContainer" style="display: none;">
+                    <label for="observaciones" class="form-label">Observaciones *</label>
+                    <textarea class="form-control" id="observaciones" rows="3"
+                              maxlength="1000"></textarea>
+                    <small class="text-muted">Máximo 1000 caracteres</small>
+                </div>
+                <div class="alert alert-danger d-none" id="errorAccion"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btnConfirmarAccion">Confirmar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Custom JS -->
+<script src="/js/utils.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/detalle.js"></script>
+</body>
+</html>
